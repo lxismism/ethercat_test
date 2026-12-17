@@ -53,9 +53,9 @@
 
 void esc_hw_reset(){
     HAL_GPIO_WritePin(LAN9252_RST_GPIO_Port, LAN9252_RST_Pin, GPIO_PIN_RESET);
-    HAL_Delay(10);
+    HAL_Delay(100);
     HAL_GPIO_WritePin(LAN9252_RST_GPIO_Port, LAN9252_RST_Pin, GPIO_PIN_SET);
-    HAL_Delay(10);
+    HAL_Delay(100);
 }
 
 uint32_t esc_hw_read32(uint16_t addr){
@@ -103,7 +103,41 @@ uint8_t esc_hw_is_lan9252(){
 }
 
 void esc_hw_init(void){
+
+    //1.外部复位：即通过拉低再拉高lan9252的RST引脚强制复位
     esc_hw_reset();
+
+    uint32_t value = 0x00U;
+    uint32_t timeout = 100000U;
+
+    //2.数字复位：
+    esc_hw_write32(ESC_RESET_CTRL_REG, ESC_DIGITAL_RST);
+    do {
+        value = esc_hw_read32(ESC_RESET_CTRL_REG);
+    } while ((value & ESC_RESET_CTRL_RST) && (--timeout != 0U));
+    if(timeout == 0U){
+        Error_Handler();
+    }
+
+    //3.等BYTE_TEST位正确
+    timeout = 100000U;
+    do {
+        value = esc_hw_read32(LAN9252_REG_BYTE_TEST);
+    } while ((value != LAN9252_BYTE_TEST_VALUE) && (--timeout != 0U));
+    if(timeout == 0U){
+        Error_Handler();
+    }
+
+    //4.等HW_CFG.READY:证明ESC从EEPROM配置完成
+    timeout = 100000U;
+    do {
+        value = esc_hw_read32(ESC_HW_CFG_REG);
+    } while (((value & ESC_READY) == 0U) && (--timeout != 0U));
+    if(timeout == 0U){
+        Error_Handler();
+    }
+
+    //5.读取lan9252的id
     if(!esc_hw_is_lan9252()){
         Error_Handler();
     }
