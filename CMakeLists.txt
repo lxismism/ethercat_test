@@ -47,6 +47,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     ${CMAKE_CURRENT_SOURCE_DIR}/Bsp/bsp_spi/bsp_spi.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Bsp/bsp_lan9252/esc_hw.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes-esi/objectlist.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/App/ecat_app.c
 )
 
 # Add include paths
@@ -54,6 +56,9 @@ target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     ${CMAKE_CURRENT_SOURCE_DIR}/Bsp/bsp_spi
     ${CMAKE_CURRENT_SOURCE_DIR}/Bsp/bsp_lan9252
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes-esi
+    ${CMAKE_CURRENT_SOURCE_DIR}/App
 )
 
 # Add project symbols (macros)
@@ -69,4 +74,21 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
     stm32cubemx
 
     # Add user defined libraries
+)
+
+add_library(soes STATIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_coe.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_eep.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_foe.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/esc_eoe.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes/ecat_slv.c
+)
+
+target_link_libraries(${CMAKE_PROJECT_NAME} soes)
+
+target_include_directories(soes PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/SOES/soes-esi
+    ${CMAKE_CURRENT_SOURCE_DIR}/App
 )

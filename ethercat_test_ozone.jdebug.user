@@ -1,5 +1,6 @@
 
 
+OpenDocument="ethercat_test_ozone.jdebug", FilePath="/home/lxlx/projects/ethercat_test/ethercat_test_ozone.jdebug", Line=0
 OpenDocument="startup_stm32f407xx.s", FilePath="/home/lxlx/projects/ethercat_test/startup_stm32f407xx.s", Line=52
 OpenDocument="main.c", FilePath="/home/lxlx/projects/ethercat_test/Core/Src/main.c", Line=56
 OpenToolbar="Debug", Floating=0, x=0, y=0
@@ -8,7 +9,7 @@ OpenWindow="Memory 1", DockArea=BOTTOM, x=1, y=0, w=593, h=318, FilterBarShown=0
 OpenWindow="Functions", DockArea=LEFT, x=0, y=0, w=300, h=566, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
 OpenWindow="Console", DockArea=BOTTOM, x=0, y=0, w=594, h=318, FilterBarShown=0, TotalValueBarShown=0, ToolBarShown=0
 SmartViewPlugin="", Page="", Toolbar="Hidden", Window="SmartView 1"
-TableHeader="Functions", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Address";"Size";"#Insts";"Source"], ColWidths=[574;77;49;57;217]
+TableHeader="Functions", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Address";"Size";"#Insts";"Source"], ColWidths=[574;77;49;57;700]
 TableHeader="Power Sampling", SortCol="None", SortOrder="ASCENDING", VisibleCols=["Index";"Time";"Ch 0"], ColWidths=[100;100;100]
 TableHeader="Registers 1", SortCol="Name", SortOrder="ASCENDING", VisibleCols=["Name";"Value";"Description"], ColWidths=[85;105;175]
 TableHeader="RegisterSelectionDialog", SortCol="None", SortOrder="ASCENDING", VisibleCols=[], ColWidths=[]

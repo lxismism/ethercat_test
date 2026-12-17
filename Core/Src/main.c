@@ -24,6 +24,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "esc_hw.h"
+#include "ecat_slv.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -44,7 +45,29 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+static esc_cfg_t config =
+{
+    .user_arg = NULL,
+    .use_interrupt = 0,
+    .watchdog_cnt = 150,
+    .skip_default_initialization = 0,
+    .set_defaults_hook = NULL,
+    .pre_state_change_hook = NULL,
+    .post_state_change_hook = NULL,
+    .application_hook = NULL,
+    .safeoutput_override = NULL,
+    .pre_object_download_hook = NULL,
+    .post_object_download_hook = NULL,
+    .pre_object_upload_hook = NULL,
+    .post_object_upload_hook = NULL,
+    .rxpdo_override = NULL,
+    .txpdo_override = NULL,
+    .esc_hw_interrupt_enable = NULL,
+    .esc_hw_interrupt_disable = NULL,
+    .esc_hw_eep_handler = NULL,
+    .esc_check_dc_handler = NULL,
+    .get_device_id = NULL,
+};
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -89,7 +112,7 @@ int main(void)
   MX_GPIO_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  esc_hw_init();
+  ecat_slv_init(&config);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -99,6 +122,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    ecat_slv();
   }
   /* USER CODE END 3 */
 }

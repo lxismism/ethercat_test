@@ -10,6 +10,7 @@
  */
 
 #include "esc_hw.h"
+#include "esc.h"
 
 #include "main.h"
 #include "stm32f4xx_hal.h"
@@ -43,6 +44,12 @@
 #define ESC_PRAM_CMD_CNT(x)       (((x) >> 8) & 0x1Fu)
 #define ESC_PRAM_SIZE(x)          ((uint32_t)(x) << 16)
 #define ESC_PRAM_ADDR(x)          ((uint32_t)(x) & 0xFFFFu)
+
+#define ESC_RESET_CTRL_REG   0x01F8u
+#define ESC_RESET_CTRL_RST   (1u << 6)
+#define ESC_DIGITAL_RST      0x00000001u
+#define ESC_HW_CFG_REG       0x0074u
+#define ESC_READY            (1u << 27)
 
 void esc_hw_reset(){
     HAL_GPIO_WritePin(LAN9252_RST_GPIO_Port, LAN9252_RST_Pin, GPIO_PIN_RESET);
@@ -277,31 +284,36 @@ void ESC_read(uint16_t address, void *buf, uint16_t len){
 
     if(address >= 0x1000U){
         esc_hw_read_pram(address, buf, len);
-        return;
-    }
+    } else {
+        uint8_t *out = (uint8_t*)buf;
+        uint16_t current_addr = address;
+        uint16_t remaining = len;
 
-    uint8_t *out = (uint8_t*)buf;
-    uint16_t current_addr = address;
-    uint16_t remaining = len;
+        while(remaining > 0U){
+            uint16_t size = (remaining > 4U) ? 4U : remaining;
+            
+            if((current_addr & 0x01) != 0U){
+                size = 1U;
+            } 
+            else if((current_addr & 0x02) != 0U){
+                size = ((size & 0x01) != 0U) ? 1U : 2U; 
+            }
+            else if(size == 3U){
+                size = 1U;
+            }
 
-    while(remaining > 0U){
-        uint16_t size = (remaining > 4U) ? 4U : remaining;
-        
-        if((current_addr & 0x01) != 0U){
-            size = 1U;
-        } 
-        else if((current_addr & 0x02) != 0U){
-            size = ((size & 0x01) != 0U) ? 1U : 2U; 
+            esc_hw_read_csr(current_addr, out, size);
+            out += size;
+            current_addr += size;
+            remaining -= size;
         }
-        else if(size == 3U){
-            size = 1U;
-        }
-
-        esc_hw_read_csr(current_addr, out, size);
-        out += size;
-        current_addr += size;
-        remaining -= size;
     }
+    /* 仿 ET1100：每次访问后提供 AL_EVENT，供 SOES 的 DIG_process 判断事件 */
+    esc_hw_read_csr(ESCREG_ALEVENT,
+                    (void *)&ESCvar.ALevent,
+                    sizeof(ESCvar.ALevent));
+    ESCvar.ALevent = etohl(ESCvar.ALevent);
+    
 }
 
 void ESC_write(uint16_t address, void *buf, uint16_t len){
@@ -311,29 +323,45 @@ void ESC_write(uint16_t address, void *buf, uint16_t len){
 
     if(address >= 0x1000U){
         esc_hw_write_pram(address, buf, len);
-        return;
-    }
+    } else {
 
-    const uint8_t *in = (const uint8_t*)buf;
-    uint16_t current_addr = address;
-    uint16_t remaining = len;
+        const uint8_t *in = (const uint8_t*)buf;
+        uint16_t current_addr = address;
+        uint16_t remaining = len;
 
-    while(remaining > 0U){
-        uint16_t size = (remaining > 4U) ? 4U : remaining;
-        
-        if((current_addr & 0x01) != 0U){
-            size = 1U;
-        } 
-        else if((current_addr & 0x02) != 0U){
-            size = ((size & 0x01) != 0U) ? 1U : 2U; 
+        while(remaining > 0U){
+            uint16_t size = (remaining > 4U) ? 4U : remaining;
+            
+            if((current_addr & 0x01) != 0U){
+                size = 1U;
+            } 
+            else if((current_addr & 0x02) != 0U){
+                size = ((size & 0x01) != 0U) ? 1U : 2U; 
+            }
+            else if(size == 3U){
+                size = 1U;
+            }
+
+            esc_hw_write_csr(current_addr, in, size);
+            in += size;
+            current_addr += size;
+            remaining -= size;
         }
-        else if(size == 3U){
-            size = 1U;
-        }
-
-        esc_hw_write_csr(current_addr, in, size);
-        in += size;
-        current_addr += size;
-        remaining -= size;
     }
+    esc_hw_read_csr(ESCREG_ALEVENT,
+                    (void *)&ESCvar.ALevent,
+                    sizeof(ESCvar.ALevent));
+    ESCvar.ALevent = etohl(ESCvar.ALevent);
+
+}
+
+void ESC_init(const esc_cfg_t *cfg)
+{
+    (void)cfg;          /* 现在不用 cfg，避免未使用参数警告 */
+    esc_hw_init();      /* LAN9252 复位 + ID 自检 */
+}
+
+void ESC_reset(void)
+{
+    esc_hw_reset();
 }
