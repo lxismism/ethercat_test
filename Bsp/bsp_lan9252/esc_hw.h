@@ -6,7 +6,7 @@
  * @date 2026-12-12
  * 
  * @copyright Copyright (c) 2026
- * 
+ * 特别鸣谢：Keten/py/大帅将军
  */
 
 #ifndef ESC_HW_H
